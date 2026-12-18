@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Upgrade the shared WebAssembly core to the published Taiyin C++ 1.4.0 (C ABI 11).
+- Add geometric and sidereal house options, lunar tidal acceleration model selection,
+  reference-epoch ayanamsha registration and precise local eclipse visibility.
+- Validate the pinned core notice as an immutable package input.
+- Align all three npm package versions with the native core.
+
 ## 1.1.2 — 2026-10-21
 
 - Use absolute GitHub links in both languages of all three package READMEs, fixing npm links to root documentation, translations, changelogs and license notices.

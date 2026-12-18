@@ -3,7 +3,7 @@
 The JavaScript bridge targets Taiyin C++ 1.4.0. Build a development WASM module
 with `npm run build:wasm -- /path/to/taiyin-ephemeris`. The reproducible package
 build uses the verified immutable public commit and archive SHA-256 in
-`wasm-build.json`. This does not require a C++ release tag.
+`wasm-build.json`. The pinned revision is the published `v1.4.0` tag.
 
 ```ts
 ctx.configuration.setDeltaTModel(DeltaTModel.estimatedDe441, EphemerisFamily.de441);

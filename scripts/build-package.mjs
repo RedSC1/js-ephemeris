@@ -44,6 +44,8 @@ const archive = resolve(stage, "core.tar.gz");
 await prepareCoreArchive({ core: pin.core, archive, providedArchive: args[1] });
 const { source, build } = prepareCoreBuild(stage);
 run("tar", ["-xzf", archive, "--strip-components=1", "-C", source]);
+if (!readFileSync(resolve(source, "NOTICE")).equals(readFileSync(resolve(root, "CORE-NOTICE"))))
+  throw new Error("CORE-NOTICE must match the NOTICE in the pinned core archive");
 console.log(
   `[package] Building ${pin.core.tag} with Emscripten ${pin.emscripten}`,
 );
@@ -70,7 +72,6 @@ copyFileSync(
   resolve(build, "taiyin_web.wasm"),
   resolve(assets, "taiyin_web.wasm"),
 );
-copyFileSync(resolve(source, "NOTICE"), resolve(root, "CORE-NOTICE"));
 const factory = (
   await import(pathToFileURL(resolve(assets, "taiyin_web.mjs")).href)
 ).default;

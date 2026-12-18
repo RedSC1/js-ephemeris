@@ -27,7 +27,7 @@ manifests remained private at the time of that verification; no npm publication 
 
 ## 1.1.0 release preparation — 2026-10-20
 
-The current package is built from public core **v1.1.0**, immutable revision
+The 1.1.0 release was built from public core **v1.1.0**, immutable revision
 `0c0ac41241624a45e74d2ab9d26da99038c8fa9c`, using Emscripten **6.0.12**,
 Release, without fast-math. ABI 11 / base bridge 1 and generated astronomy
 protocol checks are enforced before packaging. The package version is 1.1.0,
