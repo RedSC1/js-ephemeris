@@ -1,9 +1,9 @@
 # Taiyin 1.4.0 integration
 
 The JavaScript bridge targets Taiyin C++ 1.4.0. Build a development WASM module
-with `npm run build:wasm -- /path/to/taiyin-ephemeris`. The release archive
-revision and SHA-256 remain pending until the public C++ tag exists; release
-package builds deliberately reject that incomplete pin.
+with `npm run build:wasm -- /path/to/taiyin-ephemeris`. The reproducible package
+build uses the verified immutable public commit and archive SHA-256 in
+`wasm-build.json`. This does not require a C++ release tag.
 
 ```ts
 ctx.configuration.setDeltaTModel(DeltaTModel.estimatedDe441, EphemerisFamily.de441);
