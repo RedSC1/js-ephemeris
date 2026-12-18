@@ -11,6 +11,10 @@ export async function prepareCoreArchive({
   providedArchive,
   fetchArchive = fetch,
 }) {
+  if (core.revision === null || core.archiveSha256 === null)
+    throw new Error(
+      "Taiyin v1.4.0 public archive is not pinned yet. Use build:wasm with the matching local checkout for development.",
+    );
   validateCorePin(core);
   if (providedArchive !== undefined) {
     const supplied = resolve(providedArchive);

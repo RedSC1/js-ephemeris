@@ -7,6 +7,12 @@ export {
   RouteRule,
   ApparentFrame,
   TdbModel,
+  DeltaTModel,
+  EphemerisFamily,
+  LunarTidalAccelerationMode,
+  LunarTidalAccelerationModel,
+  PrecessionModel,
+  NutationModel,
 } from "./models.js";
 export type {
   PositionFlags,

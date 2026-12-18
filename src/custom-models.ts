@@ -1,4 +1,10 @@
-import { JulianDate, type TdbJulianDate, type TtJulianDate } from "./date.js";
+import {
+  JulianDate,
+  jdValues,
+  sameScale,
+  type TdbJulianDate,
+  type TtJulianDate,
+} from "./date.js";
 import { integer, finite, type CartesianState } from "./models.js";
 import { uint64 } from "./internal/records.js";
 import type { RuntimeResourceHost, Wire } from "./internal/wasm.js";
@@ -256,6 +262,44 @@ export function registerCustomModel(
           reference,
           +(kind === 0 && !!(snapshot as CustomTargetModel).evaluateState),
         ],
+      ),
+    );
+    registry.entries.set(token, entry);
+    return new CustomModelRegistration(
+      host,
+      registry,
+      entry,
+      BigInt(reply[32]!) | (BigInt(reply[33]!) << 32n),
+    );
+  });
+}
+
+/** Register a fixed mean reference offset; no JavaScript callback is invoked. */
+export function registerReferenceEpochAyanamsha(
+  host: RuntimeResourceHost,
+  modelId: number,
+  reference: TtJulianDate,
+  meanOffsetRad: number,
+): CustomModelRegistration {
+  return host.run(() => {
+    assertAstronomyProtocol(host.wire);
+    const id = integer(modelId, 10000, 2147483647, "custom model ID");
+    sameScale(reference, "TT");
+    const offset = finite(meanOffsetRad, "mean offset");
+    let registry = registries.get(host.wire);
+    if (!registry) {
+      registry = new Registry(host.wire);
+      registries.set(host.wire, registry);
+    }
+    if ([...registry.entries.values()].some((e) => e.kind === 1 && e.id === id))
+      throw Error("Custom model ID already registered");
+    const token = integer(registry.next++, 1, 2147483647, "registration token");
+    const entry: Entry = { token, kind: 1, id, model: undefined, busy: false };
+    const reply = host.wire.checked(
+      host.wire.structured(
+        "_taiyin_web_astronomy_callbacks",
+        [2],
+        [1, id, ...jdValues(reference), offset],
       ),
     );
     registry.entries.set(token, entry);

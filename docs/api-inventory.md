@@ -33,7 +33,7 @@ The previously missing families below now call existing C ABI routines through a
 | Runtime                       | Registered data sources, bigint counts/capabilities, source priority overrides, catalog/cache statistics and cache clearing       |
 | Runtime custom models         | Position/exact-state targets, ayanamsha and house callbacks, owned registrations, fallback lifetime and exception/reentry guards  |
 
-There are 107 generated native operations plus variable-length stellar/observed/source and callback adapters. Generated signatures are concrete and expose no pointers. [New astronomy guide](astronomy.md) ([中文](astronomy.zh-CN.md)) explains flags, units, defaults and lifecycle.
+There are 112 generated native operations plus variable-length stellar/observed/source and callback adapters. Generated signatures are concrete and expose no pointers. [Astronomy guide](astronomy.md) ([中文](astronomy.zh-CN.md)) explains flags, units, defaults and lifecycle.
 
 BaZi four-pillar reverse lookup additionally uses the new native
 `taiyin_bazi_reverse_lookup_at_ut1` through `ctx.bazi().reverseLookupAtUt1`.

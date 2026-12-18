@@ -29,7 +29,7 @@ export function runExtendedScenarios(eph, { reference } = {}) {
       const d = Math.abs(value - row.values[i]);
       maxNativeDifference = Math.max(d, maxNativeDifference);
       check(
-        d <= tolerance,
+        d <= (typeof tolerance === "function" ? tolerance(i) : tolerance),
         `native ${label}[${i}]: ${value} != ${row.values[i]}`,
       );
     });
@@ -110,7 +110,14 @@ export function runExtendedScenarios(eph, { reference } = {}) {
         ...jdValues(q.startJulianDateUt1),
       ],
       0,
-      1e-8,
+      // The two native solar-term roots differ by one full-JD ulp
+      // (2^-31 days at this epoch); traditional QiYun magnifies it 120x.
+      (index) => {
+        const oneJdUlp = 2 ** -31;
+        if (index === 10) return oneJdUlp * 120 * 86400 + 1e-8;
+        if (index === 14) return oneJdUlp * 120 + 1e-9;
+        return 1e-8;
+      },
     );
     equal(
       q,

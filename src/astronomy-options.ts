@@ -53,6 +53,10 @@ export enum HouseSystem {
   alcabitius = 7,
   polichPage = 8,
   morinus = 9,
+  equalMc = 10,
+  vehlow = 11,
+  sripati = 12,
+  meridian = 13,
 }
 export enum Ayanamsha {
   faganBradley = 0,
@@ -61,6 +65,9 @@ export enum Ayanamsha {
   krishnamurti = 5,
   galacticCenter0Sagittarius = 17,
   trueChitra = 27,
+  trueRevati = 28,
+  truePushya = 29,
+  trueMula = 35,
 }
 export const SiderealOption = Object.freeze({
   referenceEcliptic: 1n << 32n,
@@ -69,11 +76,30 @@ export const SiderealOption = Object.freeze({
   referenceEpochUt1: 1n << 35n,
   rawReferenceOffset: 1n << 36n,
   useReferencePrecession: 1n << 37n,
+  referenceEclipticOfDate: 1n << 38n,
 });
+export const HousePositionOption = Object.freeze({ allowKochApprox: 1 });
 export const HeliacalOption = Object.freeze({
   includeMoonlight: 1n << 32n,
   strictMeteorology: 1n << 33n,
 });
+// Component IDs reported by a heliacal profile, not independent selectors.
+export enum HeliacalExtinctionModel {
+  belokrylov2011 = 0,
+  schaefer2000 = 1,
+}
+export enum HeliacalTwilightModel {
+  belokrylov2011 = 0,
+  schaefer1993 = 1,
+}
+export enum HeliacalMoonlightModel {
+  none = 0,
+  krisciunasSchaefer1991 = 1,
+}
+export enum HeliacalVisualThresholdModel {
+  belokrylov2011 = 0,
+  hecht1947 = 1,
+}
 export enum HeliacalEventKind {
   morningFirst = 1,
   morningLast = 2,

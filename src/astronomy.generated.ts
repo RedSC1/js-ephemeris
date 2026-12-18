@@ -1667,6 +1667,103 @@ export class AstrologyApi {
     const r = this.transport.call<number>(84, { model_id: modelId });
     return !!r.value;
   }
+  /** C++ taiyin_calc_sidereal_houses_tt_ex. */
+  siderealHousesAtTt(
+    tt: JulianDate<"TT">,
+    options: {
+      houseSystemId?: number;
+      ayanamshaId?: number;
+      siderealFlags?: bigint | number;
+      referenceEpoch?: JulianDate<TimeScale>;
+    } = {},
+  ): OperationResult<R.HouseResult> {
+    const r = this.transport.call<R.HouseResult>(107, {
+      jd_tt: tt,
+      house_system_id: options.houseSystemId ?? 3,
+      ayanamsha_id: options.ayanamshaId ?? 1,
+      sidereal_flags: options.siderealFlags ?? 0n,
+      reference_epoch_jd: options.referenceEpoch,
+    });
+    return r;
+  }
+  /** C++ taiyin_calc_house_position_geometric_tt. */
+  housePositionGeometricAtTt(
+    tt: JulianDate<"TT">,
+    options: {
+      houseSystemId?: number;
+      eclipticLongitudeRad: number;
+      eclipticLatitudeRad: number;
+      options?: number;
+    },
+  ): OperationResult<R.HousePositionResult> {
+    const r = this.transport.call<R.HousePositionResult>(108, {
+      jd_tt: tt,
+      house_system_id: options.houseSystemId ?? 3,
+      ecliptic_longitude_rad: options.eclipticLongitudeRad,
+      ecliptic_latitude_rad: options.eclipticLatitudeRad,
+      options: options.options ?? 0,
+    });
+    return r;
+  }
+  /** C++ taiyin_calc_sidereal_houses_ut_ex. */
+  siderealHousesAtUt1(
+    ut1: JulianDate<"UT1">,
+    options: {
+      houseSystemId?: number;
+      ayanamshaId?: number;
+      siderealFlags?: bigint | number;
+      referenceEpoch?: JulianDate<TimeScale>;
+    } = {},
+  ): OperationResult<R.HouseResult> {
+    const r = this.transport.call<R.HouseResult>(109, {
+      jd_ut: ut1,
+      house_system_id: options.houseSystemId ?? 3,
+      ayanamsha_id: options.ayanamshaId ?? 1,
+      sidereal_flags: options.siderealFlags ?? 0n,
+      reference_epoch_jd: options.referenceEpoch,
+    });
+    return r;
+  }
+  /** C++ taiyin_calc_house_position_geometric_ut. */
+  housePositionGeometricAtUt1(
+    ut1: JulianDate<"UT1">,
+    options: {
+      houseSystemId?: number;
+      eclipticLongitudeRad: number;
+      eclipticLatitudeRad: number;
+      options?: number;
+    },
+  ): OperationResult<R.HousePositionResult> {
+    const r = this.transport.call<R.HousePositionResult>(110, {
+      jd_ut: ut1,
+      house_system_id: options.houseSystemId ?? 3,
+      ecliptic_longitude_rad: options.eclipticLongitudeRad,
+      ecliptic_latitude_rad: options.eclipticLatitudeRad,
+      options: options.options ?? 0,
+    });
+    return r;
+  }
+  /** C++ taiyin_calc_house_position_from_ecliptic. */
+  housePositionFromEcliptic(options: {
+    armcRad: number;
+    observerLatitudeRad: number;
+    trueObliquityRad: number;
+    houseSystemId?: number;
+    eclipticLongitudeRad: number;
+    eclipticLatitudeRad: number;
+    options?: number;
+  }): OperationResult<R.HousePositionResult> {
+    const r = this.transport.call<R.HousePositionResult>(111, {
+      armc_rad: options.armcRad,
+      observer_latitude_rad: options.observerLatitudeRad,
+      true_obliquity_rad: options.trueObliquityRad,
+      house_system_id: options.houseSystemId ?? 3,
+      ecliptic_longitude_rad: options.eclipticLongitudeRad,
+      ecliptic_latitude_rad: options.eclipticLatitudeRad,
+      options: options.options ?? 0,
+    });
+    return r;
+  }
 }
 export class AdditionalContextConfiguration {
   private readonly transport: AstronomyTransport;
