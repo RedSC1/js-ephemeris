@@ -18,6 +18,7 @@ import {
   result,
   RouteRule,
   TdbModel,
+  LunarTidalAccelerationMode,
   ApparentFrame,
   type EphemerisDiagnostic,
   type OperationResult,
@@ -45,6 +46,7 @@ import {
 import { StarsApi, ObservedApi } from "./stellar-observed.js";
 import {
   registerCustomModel,
+  registerReferenceEpochAyanamsha,
   type CustomTargetModel,
   type CustomAyanamshaModel,
   type CustomHouseSystemModel,
@@ -111,6 +113,18 @@ export class Ephemeris {
     model: CustomAyanamshaModel,
   ): CustomModelRegistration {
     return registerCustomModel(this.setupHost(), 1, model);
+  }
+  registerReferenceEpochAyanamshaModel(
+    modelId: number,
+    reference: import("./date.js").TtJulianDate,
+    meanOffsetRad: number,
+  ): CustomModelRegistration {
+    return registerReferenceEpochAyanamsha(
+      this.setupHost(),
+      modelId,
+      reference,
+      meanOffsetRad,
+    );
   }
   registerCustomHouseSystemModel(
     model: CustomHouseSystemModel,
@@ -701,6 +715,34 @@ export class ContextConfiguration extends AdditionalContextConfiguration {
     this.set(11, [
       integer(model, 0, 2147483647, "Delta-T model"),
       integer(family, 0, 2147483647, "family"),
+    ]);
+  }
+  /** Select the historical Delta-T correction without changing the ephemeris route. */
+  setLunarTidalAcceleration(
+    mode: LunarTidalAccelerationMode,
+    arcsecPerCentury2?: number,
+  ): void {
+    if (
+      (mode === LunarTidalAccelerationMode.explicit) !==
+      (arcsecPerCentury2 !== undefined)
+    )
+      throw new RangeError("An acceleration is required only in explicit mode");
+    this.set(13, [
+      integer(mode, 0, 2, "tidal acceleration mode"),
+      finite(arcsecPerCentury2 ?? 0, "tidal acceleration"),
+    ]);
+  }
+  setLunarTidalAccelerationModel(modelId: number): void {
+    this.set(14, [integer(modelId, 0, 0x7fffffff, "tidal model ID")]);
+  }
+  /** Register a finite immutable acceleration in the module's shared registry. */
+  registerLunarTidalAcceleration(
+    modelId: number,
+    arcsecPerCentury2: number,
+  ): void {
+    this.set(15, [
+      integer(modelId, 1000, 0x7fffffff, "tidal model ID"),
+      finite(arcsecPerCentury2, "tidal acceleration"),
     ]);
   }
 }

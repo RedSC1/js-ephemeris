@@ -69,6 +69,7 @@ export enum ResultFlag {
   historicalEventAssignmentApplied = 16,
   historicalCalendarRulesApplied = 32,
   historicalPillarTermsApplied = 64,
+  kochApprox = 128,
 }
 export class ResultFlags {
   static readonly none = new ResultFlags(0);
@@ -84,7 +85,7 @@ export class ResultFlags {
   }
   get values(): readonly ResultFlag[] {
     return Object.freeze(
-      [1, 2, 4, 8, 16, 32, 64].filter((f) => this.contains(f)),
+      [1, 2, 4, 8, 16, 32, 64, 128].filter((f) => this.contains(f)),
     );
   }
   union(other: ResultFlags): ResultFlags {
@@ -120,6 +121,56 @@ export enum ApparentFrame {
 export enum TdbModel {
   fastPeriodic = 0,
   sofaFull = 1,
+}
+export enum DeltaTModel {
+  estimatedDefault = 0,
+  estimatedDe441 = 1,
+}
+export enum EphemerisFamily {
+  unknown = 0,
+  de200 = 200,
+  de245 = 245,
+  de403 = 403,
+  de404 = 404,
+  de405 = 405,
+  de406 = 406,
+  de421 = 421,
+  de422 = 422,
+  de430 = 430,
+  de431 = 431,
+  de440 = 440,
+  de441 = 441,
+  de442 = 442,
+}
+export enum LunarTidalAccelerationMode {
+  fromEphemerisFamily = 0,
+  unadjusted = 1,
+  explicit = 2,
+}
+export enum LunarTidalAccelerationModel {
+  de200 = 200,
+  de245 = 245,
+  de403 = 403,
+  de404 = 404,
+  de405 = 405,
+  de406 = 406,
+  de421 = 421,
+  de422 = 422,
+  de430 = 430,
+  de431 = 431,
+  de441 = 441,
+}
+export enum PrecessionModel {
+  vondrak2011 = 0,
+  iau2006 = 1,
+  iau1976 = 2,
+  newcomb1895 = 3,
+  iau2000 = 4,
+}
+export enum NutationModel {
+  iau2000B = 0,
+  iau2000A = 1,
+  iau1980 = 2,
 }
 export interface EphemerisDiagnostic {
   readonly status: number;

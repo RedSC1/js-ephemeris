@@ -90,7 +90,7 @@ export class AstronomyTransport {
       assertAstronomyProtocol(this.host.wire);
       const op =
         operations[integer(id, 0, operations.length - 1, "operation")]!;
-      const fallback: TimeScale = op.name.endsWith("_ut") ? "UT1" : "TT";
+      const fallback: TimeScale = /_ut(?:_ex)?$/.test(op.name) ? "UT1" : "TT";
       const input: number[] = [];
       const emit = (a: Argument, value: unknown) => {
         if (a.string) {
@@ -104,8 +104,12 @@ export class AstronomyTransport {
         if (a.type === "taiyin_split_julian_date") {
           if (!(value instanceof JulianDate))
             throw new TypeError("Expected a typed JulianDate");
-          if (a.name !== "reference_epoch_jd")
-            sameScale(value, scaleFor(a.name, fallback));
+          if (a.name === "reference_epoch_jd") {
+            const [low, high] = uint64(
+              (params.sidereal_flags ?? params.flags ?? 0) as bigint | number,
+            );
+            sameScale(value, (BigInt(high!) & 8n) !== 0n ? "UT1" : "TT");
+          } else sameScale(value, scaleFor(a.name, fallback));
           input.push(...jdValues(value));
           return;
         }

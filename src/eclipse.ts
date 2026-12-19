@@ -43,6 +43,7 @@ export const EclipseOption = Object.freeze({
   localRefraction: 1n << 37n,
   lunarLimbCorrection: 1n << 38n,
   localStrictMeteorology: 1n << 32n,
+  localPreciseVisibility: 1n << 39n,
 });
 const flags = (o: EclipseOptions) => {
   const [low, high] = uint64(o.options ?? 0);

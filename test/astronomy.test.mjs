@@ -99,7 +99,10 @@ test("all astronomy operations through public JS, optional native A/B oracle", a
     success: report.success.length,
     nativeErrors: report.nativeErrors,
   });
-  assert.equal(report.success.length + report.nativeErrors.length, 107);
+  assert.equal(
+    report.success.length + report.nativeErrors.length,
+    astronomyOperations.length,
+  );
   if (!process.env.TAIYIN_ASTRONOMY_NATIVE_PROBE) {
     console.log(
       "Native comparison not requested; real Wasm coverage completed.",
@@ -206,15 +209,44 @@ test("all astronomy operations through public JS, optional native A/B oracle", a
       if (n[i] === w[i]) continue;
       const d = Math.abs(n[i] - w[i]);
       maxDifference = Math.max(d, maxDifference);
-      const tolerance =
+      // Independent golden-section and contact searches terminate at
+      // 1e-7 days in the native solar-transit solver. Only its solved
+      // coordinates use a two-bracket cross-platform allowance.
+      const transitTime =
+        spec?.name.includes("local_solar_transit") &&
+        field.key.endsWith("dayFraction") &&
+        /(?:greatest|t[1234])JulianDateUt1/.test(field.key);
+      let tolerance =
         field.type === "double"
           ? field.key.endsWith("dayFraction")
-            ? 5e-8
+            ? transitTime
+              ? 2e-7
+              : 5e-8
             : 2e-7 * Math.max(1, Math.abs(n[i]))
           : 0;
+      // The altitude/azimuth are evaluated at each implementation's own
+      // contact time, not a common instant. Bound that induced angle change
+      // using the observed contact-time delta and Earth's rotation rate.
+      if (spec?.name.includes("local_solar_transit") &&
+          /\.contactSun(?:Altitude|Azimuth)Deg$/.test(field.key)) {
+        const first = names.findIndex(f => f.key === field.key);
+        const slot = i - 32 - first;
+        const contact = ["t1", "t2", "greatest", "t3", "t4"][slot];
+        const time = names.findIndex(f => f.key === `.topocentric.${contact}JulianDateUt1.dayFraction`) + 32;
+        if (time >= 32 && Number.isFinite(n[time]) && Number.isFinite(w[time])) {
+          const dayDifference = Math.abs(n[time - 1] - w[time - 1] + n[time] - w[time]);
+          let rate = 365; // degrees/day, allowing for the Sun's orbital motion
+          if (field.key.endsWith("AzimuthDeg")) {
+            const altitude = names.findIndex(f => f.key === ".contactSunAltitudeDeg") + 32 + slot;
+            const high = Math.max(Math.abs(n[altitude]), Math.abs(w[altitude]));
+            rate /= Math.cos(high * Math.PI / 180);
+          }
+          tolerance += rate * dayDifference;
+        }
+      }
       assert.ok(
         d <= tolerance,
-        `op ${r.domain}/${r.op} index ${i}: ${n[i]} != ${w[i]}`,
+        `op ${r.domain}/${r.op} ${field.key} index ${i}: ${n[i]} != ${w[i]}`,
       );
     }
     compared++;

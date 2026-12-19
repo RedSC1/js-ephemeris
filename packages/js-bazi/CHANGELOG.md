@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Require js-ephemeris 1.4.0 and use the matching Taiyin C++ WebAssembly core.
+
 ## 1.1.2 — 2026-10-21
 
 - Use absolute GitHub links for README translations, release notes and the root NOTICE file.
