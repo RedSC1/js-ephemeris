@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Upgrade the native WebAssembly core to Taiyin C++ 1.4.1 (C ABI 11),
+  including solar eclipse map geometry, future ΔT prediction, and UTC civil
+  calendar day-boundary fixes. Synchronize all three packages.
+
 ## 1.4.0
 
 - Upgrade the shared WebAssembly core to the published Taiyin C++ 1.4.0 (C ABI 11).

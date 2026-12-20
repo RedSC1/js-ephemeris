@@ -14,6 +14,25 @@ import {
   PositionFlag,
 } from "./all-packages.mjs";
 
+test("1.4.1 future Delta-T prediction", async () => {
+  const eph = await Ephemeris.initialize({ loadBuiltinEop: false });
+  const ctx = eph.createContext();
+  try {
+    for (const [year, expected] of [
+      [2000, 63.8285276],
+      [2027, 69.3090088],
+    ]) {
+      const scales = ctx.time.estimatedScalesFromUt1(
+        new AstroDateTime(year, 1, 1),
+      ).value;
+      assert.ok(Math.abs(scales.deltaTSeconds - expected) < 1e-9);
+    }
+  } finally {
+    ctx.close();
+    eph.close();
+  }
+});
+
 test("1.4 historical tidal model and extended sidereal houses", async () => {
   const eph = await Ephemeris.initialize({ loadBuiltinEop: false });
   const ctx = eph.createContext({ allowUtcOutOfRangeEstimate: true });

@@ -13,7 +13,7 @@ export async function prepareCoreArchive({
 }) {
   if (core.revision === null || core.archiveSha256 === null)
     throw new Error(
-      "Taiyin v1.4.0 public archive is not pinned yet. Use build:wasm with the matching local checkout for development.",
+      "Taiyin v1.4.1 public archive is not pinned yet. Use build:wasm with the matching local checkout for development.",
     );
   validateCorePin(core);
   if (providedArchive !== undefined) {
