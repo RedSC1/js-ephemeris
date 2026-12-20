@@ -19,10 +19,10 @@
 三个包均可从 npm 安装；核心与扩展请使用相同版本：
 
 ```sh
-npm install js-ephemeris@1.4.0
+npm install js-ephemeris@1.4.1
 ```
 
-本地构建后可使用 `npm install /path/to/js-ephemeris-1.4.0.tgz`。
+本地构建后可使用 `npm install /path/to/js-ephemeris-1.4.1.tgz`。
 使用者不需要安装 C++ 编译器或 Emscripten。目标环境为 Node.js 22+ 和支持现代 ESM／WebAssembly 的浏览器。
 
 ## 三个独立 npm 包
@@ -36,7 +36,7 @@ npm install js-ephemeris@1.4.0
 只算天文或农历无需安装另外两个包。需要扩展时，安装并导入对应包：
 
 ```sh
-npm install js-ephemeris@1.4.0 js-bazi@1.4.0 js-ziwei@1.4.0
+npm install js-ephemeris@1.4.1 js-bazi@1.4.1 js-ziwei@1.4.1
 ```
 
 `js-bazi` 导入后才提供 `ctx.bazi()` 和 `eph.createBaziShenShaCatalog()`；

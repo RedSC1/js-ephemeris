@@ -22,10 +22,10 @@ for the release scope.
 All three packages are available on npm. Install the matching versions together:
 
 ```sh
-npm install js-ephemeris@1.4.0
+npm install js-ephemeris@1.4.1
 ```
 
-For a local build, use `npm install /path/to/js-ephemeris-1.4.0.tgz`.
+For a local build, use `npm install /path/to/js-ephemeris-1.4.1.tgz`.
 Consumers do not need a C++ compiler or Emscripten. Node.js 22+ and modern
 ESM/WebAssembly-capable browsers are the intended targets.
 
@@ -40,7 +40,7 @@ ESM/WebAssembly-capable browsers are the intended targets.
 Astronomy and calendar applications need only the core. Install and import the optional packages when needed:
 
 ```sh
-npm install js-ephemeris@1.4.0 js-bazi@1.4.0 js-ziwei@1.4.0
+npm install js-ephemeris@1.4.1 js-bazi@1.4.1 js-ziwei@1.4.1
 ```
 
 Importing `js-bazi` adds `ctx.bazi()` and `eph.createBaziShenShaCatalog()`;

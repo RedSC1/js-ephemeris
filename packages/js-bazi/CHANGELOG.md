@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Require js-ephemeris 1.4.1 and use the matching Taiyin WebAssembly core.
+
 ## 1.4.0
 
 - Require js-ephemeris 1.4.0 and use the matching Taiyin C++ WebAssembly core.

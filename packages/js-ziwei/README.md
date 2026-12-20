@@ -3,17 +3,17 @@
 [中文说明](https://github.com/RedSC1/js-ephemeris/blob/main/packages/js-ziwei/README.zh-CN.md)
 
 Optional Ziwei Dou Shu extension for [js-ephemeris](https://github.com/RedSC1/js-ephemeris).
-Available on npm. Version **1.4.0** requires the matching
-`js-ephemeris@1.4.0` peer package.
+Available on npm. Version **1.4.1** requires the matching
+`js-ephemeris@1.4.1` peer package.
 
 ```sh
-npm install js-ephemeris@1.4.0 js-ziwei@1.4.0
+npm install js-ephemeris@1.4.1 js-ziwei@1.4.1
 ```
 
 For local archives, install both packages in one command, replacing the paths as needed:
 
 ```sh
-npm install /path/to/js-ephemeris-1.4.0.tgz /path/to/js-ziwei-1.4.0.tgz
+npm install /path/to/js-ephemeris-1.4.1.tgz /path/to/js-ziwei-1.4.1.tgz
 ```
 
 ## Quick start

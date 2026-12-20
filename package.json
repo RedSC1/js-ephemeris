@@ -1,6 +1,6 @@
 {
   "name": "js-ephemeris-workspace",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "files": [],
   "description": "JavaScript/TypeScript ephemeris library powered by Taiyin C++/WebAssembly: planetary positions, eclipses, Chinese calendars, BaZi and Ziwei for browsers and Node.js.",
@@ -34,7 +34,7 @@
     "test:links": "node scripts/check-readme-links.mjs",
     "test": "npm run build && node --test test/unit.test.mjs test/packaging.test.mjs",
     "test:integration": "npm run build && node --test test/real-wasm.test.mjs test/extensions.test.mjs",
-    "test:astronomy": "npm run build && node --test test/astronomy.test.mjs",
+    "test:astronomy": "npm run build && node --test test/astronomy.test.mjs test/core-140.test.mjs",
     "test:bazi-reverse": "npm run build && node --test test/bazi-reverse.test.mjs",
     "build:wasm": "node scripts/build-wasm.mjs",
     "format": "prettier --write src scripts test examples docs README.md README.zh-CN.md CHANGELOG.md package.json tsconfig.json 'packages/*/src/**/*.ts' 'packages/*/package.json' 'packages/*/tsconfig.json' packages/js-bazi/README.md packages/js-ziwei/README.md packages/js-bazi/CHANGELOG.md packages/js-ziwei/CHANGELOG.md",
