@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- Require the 1.6.0 core and use the matching Taiyin 1.6.0 calendar behavior.
+
 ## 1.4.1
 
 - Require js-ephemeris 1.4.1 and use the matching Taiyin WebAssembly core.

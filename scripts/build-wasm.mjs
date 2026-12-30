@@ -26,6 +26,7 @@ run("emcmake", [
   "-B",
   build,
   "-DCMAKE_BUILD_TYPE=Release",
+  `-DCMAKE_PROJECT_taiyin_wasm_experiment_INCLUDE=${resolve(root, "scripts/calendar.cmake")}`,
   "-DTAIYIN_WEB_ENVIRONMENT=web,worker,node",
   "-DCMAKE_EXE_LINKER_FLAGS=-sEXPORT_ES6=1",
 ]);

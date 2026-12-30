@@ -49,12 +49,15 @@ export interface ChineseCalendarConfiguration {
   dayBoundaryMode?: ChineseCalendarDayBoundaryMode;
   utcOffsetMinutes?: number;
   calendarMeridianDegrees?: number;
+  /** UTC JD of the first eligible UT1 midnight. Omit for the core default, Infinity to keep UTC. */
+  utcBoundaryEndJd?: number;
 }
 export class ChineseCalendarConfig {
   readonly mode: ChineseCalendarMode;
   readonly dayBoundaryMode: ChineseCalendarDayBoundaryMode;
   readonly utcOffsetMinutes: number;
   readonly calendarMeridianDegrees: number;
+  readonly utcBoundaryEndJd?: number;
   constructor(options: ChineseCalendarConfiguration = {}) {
     this.mode = integer(options.mode ?? 0, 0, 2, "calendar mode");
     this.dayBoundaryMode = integer(
@@ -73,26 +76,49 @@ export class ChineseCalendarConfig {
       options.calendarMeridianDegrees ?? 0,
       "calendar meridian",
     );
+    if (options.utcBoundaryEndJd !== undefined) {
+      this.utcBoundaryEndJd =
+        options.utcBoundaryEndJd === Infinity
+          ? Infinity
+          : finite(options.utcBoundaryEndJd, "utcBoundaryEndJd");
+    }
     Object.freeze(this);
   }
-  static localAstronomicalUtcOffset(minutes: number): ChineseCalendarConfig {
-    return new ChineseCalendarConfig({ mode: 1, utcOffsetMinutes: minutes });
+  static localAstronomicalUtcOffset(
+    minutes: number,
+    options: Pick<ChineseCalendarConfiguration, "utcBoundaryEndJd"> = {},
+  ): ChineseCalendarConfig {
+    return new ChineseCalendarConfig({
+      ...options,
+      mode: 1,
+      utcOffsetMinutes: minutes,
+    });
   }
   static localAstronomicalMeridian(
     longitude: number,
-    { utcOffsetMinutes = 480 } = {},
+    {
+      utcOffsetMinutes = 480,
+      utcBoundaryEndJd,
+    }: Pick<
+      ChineseCalendarConfiguration,
+      "utcOffsetMinutes" | "utcBoundaryEndJd"
+    > = {},
   ): ChineseCalendarConfig {
     return new ChineseCalendarConfig({
       mode: 1,
       dayBoundaryMode: 1,
       calendarMeridianDegrees: longitude,
+      ...(utcBoundaryEndJd === undefined ? {} : { utcBoundaryEndJd }),
       utcOffsetMinutes,
     });
   }
-  static chinaStandardAstronomical({
-    utcOffsetMinutes = 480,
-  } = {}): ChineseCalendarConfig {
-    return new ChineseCalendarConfig({ mode: 2, utcOffsetMinutes });
+  static chinaStandardAstronomical(
+    options: Pick<
+      ChineseCalendarConfiguration,
+      "utcOffsetMinutes" | "utcBoundaryEndJd"
+    > = {},
+  ): ChineseCalendarConfig {
+    return new ChineseCalendarConfig({ ...options, mode: 2 });
   }
 }
 export interface SolarDate {

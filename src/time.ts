@@ -27,6 +27,45 @@ import {
 } from "./errors.js";
 import type { ContextHost } from "./internal/wasm.js";
 
+/** Gregorian UTC label. Physical validation is performed by Time, not Date. */
+export class UtcDateTime {
+  constructor(
+    readonly mjd: number,
+    readonly nanosOfDay: number,
+  ) {
+    integer(mjd, -678575, 2973483, "MJD");
+    integer(nanosOfDay, 0, 86401e9 - 1, "nanoseconds of day");
+    Object.freeze(this);
+  }
+  static fromCalendar(a: AstroDateTime): UtcDateTime {
+    const midnight = new Date(0);
+    midnight.setUTCFullYear(a.year, a.month - 1, a.day);
+    if (
+      midnight.getUTCDate() !== a.day ||
+      (a.second === 60 && (a.hour !== 23 || a.minute !== 59))
+    )
+      throw new RangeError("Invalid UTC calendar");
+    return new UtcDateTime(
+      midnight.getTime() / 86400000 + 40587,
+      (a.hour * 3600 + a.minute * 60 + a.second) * 1e9 + a.nanosecond,
+    );
+  }
+  calendarParts(): AstroDateTime {
+    const d = new Date((this.mjd - 40587) * 86400000);
+    const sec = Math.floor(this.nanosOfDay / 1e9);
+    const minute = Math.min(1439, Math.floor(sec / 60));
+    return new AstroDateTime(
+      d.getUTCFullYear(),
+      d.getUTCMonth() + 1,
+      d.getUTCDate(),
+      Math.floor(minute / 60),
+      minute % 60,
+      sec - minute * 60,
+      this.nanosOfDay % 1e9,
+    );
+  }
+}
+
 export interface PreciseTimeScales {
   readonly utc: UtcJulianDate;
   readonly tai: TaiJulianDate;
@@ -399,6 +438,66 @@ export class Time {
   ut1ToUtc(jd: Ut1JulianDate): OperationResult<UtcJulianDate> {
     sameScale(jd, "UT1");
     return this.inverse(jd, "ut1", "UTC");
+  }
+  // The built-in integral offset table starts in 1972. Never estimate leap labels via UT1.
+  private utcDay(mjd: number) {
+    const offset = (day: number) =>
+      this.taiMinusUtc(new UtcDateTime(day, 0).calendarParts()).value;
+    const now = offset(mjd);
+    const next = mjd === 2973483 ? now : offset(mjd + 1);
+    return { offset: now, length: (86400 + next - now) * 1e9 };
+  }
+  utcDateTimeToTai(utc: UtcDateTime): OperationResult<TaiJulianDate> {
+    const day = this.utcDay(utc.mjd);
+    if (utc.nanosOfDay >= day.length)
+      throw new RangeError("Invalid leap second");
+    return result(
+      new JulianDate(utc.mjd + 2400000, 0.5, "TAI").addSeconds(
+        (day.offset * 1e9 + utc.nanosOfDay) / 1e9,
+      ),
+    );
+  }
+  utcDateTimeToTt(utc: UtcDateTime): OperationResult<TtJulianDate> {
+    return this.taiToTt(this.utcDateTimeToTai(utc).value);
+  }
+  private atomicLabel(
+    jd: TaiJulianDate | TtJulianDate,
+  ): OperationResult<UtcDateTime> {
+    let mjd = jd.dayNumber - 2400001 + Number(jd.dayFraction >= 0.5);
+    const boundary = (day: number, offset: number) => {
+      const tai = new JulianDate(day + 2400000, 0.5, "TAI").addSeconds(offset);
+      return jd.scale === "TT" ? this.taiToTt(tai).value : tai;
+    };
+    mjd = Math.min(mjd, 2973483);
+    for (let i = 0; i < 2; i++, mjd--) {
+      const day = this.utcDay(mjd);
+      const start = boundary(mjd, day.offset);
+      if ((jd as JulianDate).compareTo(start) < 0) continue;
+      if (
+        (jd as JulianDate).compareTo(
+          boundary(mjd + 1, day.offset + day.length / 1e9 - 86400),
+        ) >= 0
+      )
+        break;
+      return result(
+        new UtcDateTime(
+          mjd,
+          Math.min(
+            day.length - 1,
+            Math.round(coordinateSeconds(jd, start) * 1e9),
+          ),
+        ),
+      );
+    }
+    throw new RangeError("Outside UTC coverage");
+  }
+  taiToUtcDateTime(jd: TaiJulianDate): OperationResult<UtcDateTime> {
+    sameScale(jd, "TAI");
+    return this.atomicLabel(jd);
+  }
+  ttToUtcDateTime(jd: TtJulianDate): OperationResult<UtcDateTime> {
+    sameScale(jd, "TT");
+    return this.atomicLabel(jd);
   }
   taiToUtc(jd: TaiJulianDate): OperationResult<UtcJulianDate> {
     sameScale(jd, "TAI");

@@ -44,8 +44,14 @@ const archive = resolve(stage, "core.tar.gz");
 await prepareCoreArchive({ core: pin.core, archive, providedArchive: args[1] });
 const { source, build } = prepareCoreBuild(stage);
 run("tar", ["-xzf", archive, "--strip-components=1", "-C", source]);
-if (!readFileSync(resolve(source, "NOTICE")).equals(readFileSync(resolve(root, "CORE-NOTICE"))))
-  throw new Error("CORE-NOTICE must match the NOTICE in the pinned core archive");
+if (
+  !readFileSync(resolve(source, "NOTICE")).equals(
+    readFileSync(resolve(root, "CORE-NOTICE")),
+  )
+)
+  throw new Error(
+    "CORE-NOTICE must match the NOTICE in the pinned core archive",
+  );
 console.log(
   `[package] Building ${pin.core.tag} with Emscripten ${pin.emscripten}`,
 );
@@ -56,6 +62,7 @@ run("emcmake", [
   "-B",
   build,
   "-DCMAKE_BUILD_TYPE=Release",
+  `-DCMAKE_PROJECT_taiyin_wasm_experiment_INCLUDE=${resolve(root, "scripts/calendar.cmake")}`,
   `-DTAIYIN_WEB_ENVIRONMENT=${pin.environments.join(",")}`,
   "-DCMAKE_EXE_LINKER_FLAGS=-sEXPORT_ES6=1",
   `-DCMAKE_CXX_FLAGS=-ffile-prefix-map=${source}=/taiyin`,
