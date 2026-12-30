@@ -19,10 +19,10 @@
 三个包均可从 npm 安装；核心与扩展请使用相同版本：
 
 ```sh
-npm install js-ephemeris@1.4.1
+npm install js-ephemeris@1.6.0
 ```
 
-本地构建后可使用 `npm install /path/to/js-ephemeris-1.4.1.tgz`。
+本地构建后可使用 `npm install /path/to/js-ephemeris-1.6.0.tgz`。
 使用者不需要安装 C++ 编译器或 Emscripten。目标环境为 Node.js 22+ 和支持现代 ESM／WebAssembly 的浏览器。
 
 ## 三个独立 npm 包
@@ -36,7 +36,7 @@ npm install js-ephemeris@1.4.1
 只算天文或农历无需安装另外两个包。需要扩展时，安装并导入对应包：
 
 ```sh
-npm install js-ephemeris@1.4.1 js-bazi@1.4.1 js-ziwei@1.4.1
+npm install js-ephemeris@1.6.0 js-bazi@1.6.0 js-ziwei@1.6.0
 ```
 
 `js-bazi` 导入后才提供 `ctx.bazi()` 和 `eph.createBaziShenShaCatalog()`；
@@ -174,6 +174,25 @@ WebKit 测试不等于苹果发行的 Safari 应用测试；已运行结果与�
 
 原创 Wasm 绑定代码采用 MPL-2.0，复用内核及其第三方组件保留各自声明。
 感谢 Taiyin 内核及其所依据的天文理论、算法和开源实现；详见 [NOTICE](https://github.com/RedSC1/js-ephemeris/blob/main/NOTICE) 与 [内核仓库](https://github.com/RedSC1/taiyin-ephemeris)。
+
+## 农历日界
+
+固定时区下，`utcBoundaryEndJd` 是 UTC 儒略日。从达到或超过该值的第一个当地午夜起，农历按 UT1 加原时区偏移归日。省略时使用内核默认切换点，不随自定义 ΔT 改变；传 `Infinity` 可持续使用 UTC。1972 年以前和平太阳时经度日界仍使用 UT1。通用时间转换不受影响。显式指定切换点时，请使用本版构建脚本生成的 WASM 模块。
+
+```js
+const config = ChineseCalendarConfig.localAstronomicalUtcOffset(480, {
+  utcBoundaryEndJd: 2792453,
+});
+```
+
+## 闰秒与汉堡虚星
+
+用 `new UtcDateTime(57753, 86400500000000)` 表示 2016-12-31 23:59:60.5 UTC（MJD、日内纳秒）。
+转 TT：`ctx.time.utcDateTimeToTt(label).value`；反向：`ctx.time.ttToUtcDateTime(tt).value`。TAI 同理。物理转换按 1972 年起的闰秒表校验，不用 UT1 估算闰秒。
+
+单独下载[汉堡八虚星合包](https://github.com/RedSC1/taiyin-ephemeris/tree/v1.6.0/extras/hamburg-neely)，在创建上下文前调用 `runtime.loadEphemerisBytes(bytes, { filename: "hamburg-neely.tkc1" })`。
+用 `HamburgPlanet.cupido` 等编号。日心几何位置只需该表；地心视位置需另加载覆盖太阳与地球的 JPL DE BSP，保持 AUTO 路由。
+
 
 ## 早期版本
 

@@ -572,13 +572,16 @@ export class EphemerisContext {
           : new ChineseCalendarConfig(config);
       const v = this.host.wire.checked(
         this.host.wire.fixed(
-          "_taiyin_web_calendar_create",
+          c.utcBoundaryEndJd === undefined
+            ? "_taiyin_web_calendar_create"
+            : "_taiyin_web_calendar_create_with_utc_boundary_end_jd",
           [this.host.handle],
           [
             c.mode,
             c.dayBoundaryMode,
             c.utcOffsetMinutes,
             c.calendarMeridianDegrees,
+            ...(c.utcBoundaryEndJd === undefined ? [] : [c.utcBoundaryEndJd]),
           ],
         ),
       );

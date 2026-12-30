@@ -22,10 +22,10 @@ for the release scope.
 All three packages are available on npm. Install the matching versions together:
 
 ```sh
-npm install js-ephemeris@1.4.1
+npm install js-ephemeris@1.6.0
 ```
 
-For a local build, use `npm install /path/to/js-ephemeris-1.4.1.tgz`.
+For a local build, use `npm install /path/to/js-ephemeris-1.6.0.tgz`.
 Consumers do not need a C++ compiler or Emscripten. Node.js 22+ and modern
 ESM/WebAssembly-capable browsers are the intended targets.
 
@@ -40,7 +40,7 @@ ESM/WebAssembly-capable browsers are the intended targets.
 Astronomy and calendar applications need only the core. Install and import the optional packages when needed:
 
 ```sh
-npm install js-ephemeris@1.4.1 js-bazi@1.4.1 js-ziwei@1.4.1
+npm install js-ephemeris@1.6.0 js-bazi@1.6.0 js-ziwei@1.6.0
 ```
 
 Importing `js-bazi` adds `ctx.bazi()` and `eph.createBaziShenShaCatalog()`;
@@ -185,6 +185,34 @@ notes. See [Vite deployment](https://github.com/RedSC1/js-ephemeris/blob/main/do
 Original Wasm binding code is MPL-2.0. The shared Taiyin core and its third-party
 components retain their applicable notices. See [LICENSE](https://github.com/RedSC1/js-ephemeris/blob/main/LICENSE),
 [NOTICE](https://github.com/RedSC1/js-ephemeris/blob/main/NOTICE), and the [core project](https://github.com/RedSC1/taiyin-ephemeris).
+
+## Chinese calendar day boundary
+
+For a fixed offset, `utcBoundaryEndJd` is a UTC Julian date. The first local
+midnight at or after it starts UT1-based days, with the same offset. Omit it
+for the core default or use `Infinity` to keep UTC. Custom ΔT does not move the
+cutoff. Pre-1972 dates and mean-solar meridians still use UT1. This does not
+change general time conversions. Rebuild the WebAssembly module with the 1.6.0 package scripts for explicit cutoffs.
+
+```js
+const config = ChineseCalendarConfig.localAstronomicalUtcOffset(480, {
+  utcBoundaryEndJd: 2792453,
+});
+```
+
+## Leap seconds and Hamburg hypothetical planets
+
+`UtcDateTime(57753, 86400500000000)` denotes 2016-12-31 23:59:60.5 UTC
+(MJD and nanoseconds of day). Convert to TT with `ctx.time.utcDateTimeToTt(label).value` and back with
+`ctx.time.ttToUtcDateTime(tt).value`. TAI has matching methods. Physical conversions validate against
+the leap table starting in 1972; they do not estimate leap labels via UT1.
+
+Download the optional [eight-orbit catalog](https://github.com/RedSC1/taiyin-ephemeris/tree/v1.6.0/extras/hamburg-neely) and call
+`runtime.loadEphemerisBytes(bytes, { filename: "hamburg-neely.tkc1" })` before creating a context.
+Use `HamburgPlanet.cupido` and the other preset IDs. Only the catalog is
+needed for heliocentric geometric positions. For geocentric apparent
+positions also load a JPL DE BSP covering Sun and Earth and retain AUTO routing.
+
 
 ## Earlier releases
 

@@ -1,5 +1,6 @@
 export {
   Body,
+  HamburgPlanet,
   PositionFlag,
   ResultFlag,
   ResultFlags,

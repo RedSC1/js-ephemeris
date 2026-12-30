@@ -1,10 +1,10 @@
 {
   "core": {
     "repository": "https://github.com/RedSC1/taiyin-ephemeris",
-    "tag": "v1.4.1",
-    "revision": "c8d14c88e2198f5457157cb1c69fa448b807c8b8",
-    "archiveUrl": "https://github.com/RedSC1/taiyin-ephemeris/archive/c8d14c88e2198f5457157cb1c69fa448b807c8b8.tar.gz",
-    "archiveSha256": "0db34eb14896b7e2cd43811886c766fbc459ddaa930c61bc04bea0ccecc8518a"
+    "tag": "v1.6.0",
+    "revision": "35becb034b781a9220e8ecbfbc4e96503c24bb5f",
+    "archiveUrl": "https://github.com/RedSC1/taiyin-ephemeris/archive/35becb034b781a9220e8ecbfbc4e96503c24bb5f.tar.gz",
+    "archiveSha256": "123049ee704fffc9cf274d885871eeeeac4f346021bbab6b644f2b3849a8077e"
   },
   "emscripten": "6.0.12",
   "environments": ["web", "worker", "node"]

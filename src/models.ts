@@ -1,3 +1,15 @@
+/** Targets in the optional hamburg-neely.tkc1 catalog, not NAIF IDs. */
+export enum HamburgPlanet {
+  cupido = 2100000000,
+  hades = 2100000001,
+  zeus = 2100000002,
+  kronos = 2100000003,
+  apollon = 2100000004,
+  admetos = 2100000005,
+  vulkanus = 2100000006,
+  poseidon = 2100000007,
+}
+
 /** Numeric IDs follow Taiyin's C ABI and the Dart camelCase names. */
 export enum Body {
   solarSystemBarycenter = 0,
